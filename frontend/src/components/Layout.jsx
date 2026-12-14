@@ -1,10 +1,12 @@
 import {
     FiActivity,
+    FiClipboard,
     FiCoffee,
     FiHeart,
     FiHome,
     FiLogOut,
     FiPlusSquare,
+    FiTrendingUp,
     FiUser,
 } from "react-icons/fi";
 import { GiWeightLiftingUp } from "react-icons/gi";
@@ -21,6 +23,8 @@ import "../styles/components/AppShell.css";
 const navigation = [
     { label: "Fit", to: "/feed", icon: FiHome },
     { label: "Workouts", to: "/workouts", icon: FiActivity },
+    { label: "Progress", to: "/progress", icon: FiTrendingUp },
+    { label: "Routines", to: "/routines", icon: FiClipboard },
     { label: "Exercises", to: "/exercises", icon: GiWeightLiftingUp },
     { label: "Food", to: "/food", icon: FiCoffee },
     { label: "Friends", to: "/friends", icon: FiHeart },

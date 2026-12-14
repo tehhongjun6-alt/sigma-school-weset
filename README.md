@@ -9,14 +9,14 @@ WESET is a full-stack fitness and social platform where users track workouts, di
 ## Live application
 
 - App: [weset.vercel.app](https://weset.vercel.app)
-- API: [gym-backed-production.up.railway.app](https://gym-backed-production.up.railway.app)
+- API: [weset-backend.onrender.com](https://weset-backend.onrender.com)
 
 ## Repository layout
 
 | Folder | What it holds | Tech | Hosting |
 |---|---|---|---|
 | [`frontend/`](frontend) | React app: pages, auth flow, feed, workouts, exercises, food, friends | React 19, Vite, React Router, Supabase Auth and Storage, Vitest | Vercel |
-| [`backend/`](backend) | Express REST API, database schema and external API integrations | Node.js, Express 5, PostgreSQL on Supabase, Jest, Supertest | Railway |
+| [`backend/`](backend) | Express REST API, database schema and external API integrations | Node.js, Express 5, PostgreSQL on Supabase, Jest, Supertest | Render |
 
 Each folder has its own README with setup steps, environment variables, routes and tests. Both keep the commit history of the repositories they came from (`gym-tracker-frontend` and `gym-backed`).
 

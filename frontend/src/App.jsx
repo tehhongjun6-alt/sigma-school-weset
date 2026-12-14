@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
     BrowserRouter,
     Navigate,
@@ -9,15 +9,23 @@ import {
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+import EditProfile from "./pages/EditProfile";
 import Exercises from "./pages/Exercises";
 import Feed from "./pages/Feed";
 import Food from "./pages/Food";
 import Friends from "./pages/Friends";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
+import RoutineDetail from "./pages/RoutineDetail";
+import RoutineEditor from "./pages/RoutineEditor";
+import Routines from "./pages/Routines";
 import Signup from "./pages/Signup";
+import UserProfile from "./pages/UserProfile";
 import Workouts from "./pages/Workouts";
 import { supabaseAuth } from "./supabaseAuth";
+
+// The chart library is large, so this page is only downloaded when opened.
+const Progress = lazy(() => import("./pages/Progress"));
 
 export default function App() {
     const [token, setToken] = useState(
@@ -106,6 +114,35 @@ export default function App() {
                         />
 
                         <Route
+                            path="/progress"
+                            element={
+                                <Suspense fallback={null}>
+                                    <Progress token={token} />
+                                </Suspense>
+                            }
+                        />
+
+                        <Route
+                            path="/routines"
+                            element={<Routines token={token} />}
+                        />
+
+                        <Route
+                            path="/routines/new"
+                            element={<RoutineEditor token={token} />}
+                        />
+
+                        <Route
+                            path="/routines/:id"
+                            element={<RoutineDetail token={token} />}
+                        />
+
+                        <Route
+                            path="/routines/:id/edit"
+                            element={<RoutineEditor token={token} />}
+                        />
+
+                        <Route
                             path="/exercises"
                             element={<Exercises token={token} />}
                         />
@@ -123,6 +160,16 @@ export default function App() {
                         <Route
                             path="/profile"
                             element={<Profile token={token} />}
+                        />
+
+                        <Route
+                            path="/profile/edit"
+                            element={<EditProfile token={token} />}
+                        />
+
+                        <Route
+                            path="/users/:id"
+                            element={<UserProfile token={token} />}
                         />
                     </Route>
                 </Route>

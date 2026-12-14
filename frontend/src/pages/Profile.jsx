@@ -8,7 +8,10 @@ import {
     FiUsers,
 } from "react-icons/fi";
 
+import { Link } from "react-router-dom";
+
 import { apiFetch } from "../api";
+import Avatar from "../components/Avatar";
 import armImage from "../assets/muscle-arm.png";
 import backImage from "../assets/muscle-back.png";
 import chestImage from "../assets/muscle-chest.png";
@@ -62,23 +65,28 @@ export default function Profile({ token }) {
             const [
                 profileData,
                 workoutsData,
-                postsData,
                 friendsData,
             ] = await Promise.all([
                 apiFetch("/whoami", { token }),
                 apiFetch("/workouts", { token }),
-                apiFetch("/posts", { token }),
                 apiFetch("/friends", { token }),
             ]);
 
-            setProfile(profileData);
+            // GET /posts is paginated, so ask for this user's posts only.
+            const [postsData, publicProfile] = await Promise.all([
+                apiFetch(`/posts?author=${profileData.id}&limit=50`, {
+                    token,
+                }),
+                apiFetch(`/users/${profileData.id}`, { token }),
+            ]);
+
+            setProfile({
+                ...profileData,
+                followers_count: publicProfile.followers_count,
+                following_count: publicProfile.following_count,
+            });
             setWorkouts(workoutsData);
-            setPosts(
-                postsData.filter(
-                    (post) =>
-                        post.author_id === profileData.id
-                )
-            );
+            setPosts(postsData.posts);
             setFriends(friendsData);
         } catch (requestError) {
             setError(requestError.message);
@@ -175,18 +183,40 @@ export default function Profile({ token }) {
         <section className="profile-page">
             <div className="profile-shell">
                 <header className="profile-header">
-                    <div
+                    <Avatar
                         className="profile-avatar"
-                        aria-label={
-                            profile.username + " avatar"
-                        }
-                    >
-                        {getInitial(profile.username)}
-                    </div>
+                        username={profile.username}
+                        avatarUrl={profile.avatar_url}
+                    />
 
                     <div className="profile-identity">
                         <h1>{profile.username}</h1>
                         <p>{profile.email}</p>
+                        {profile.bio && (
+                            <p className="profile-bio">{profile.bio}</p>
+                        )}
+
+                        <div className="profile-actions">
+                            <Link
+                                className="profile-edit-button is-quiet"
+                                to="/profile/edit"
+                            >
+                                Edit profile
+                            </Link>
+                        </div>
+                    </div>
+
+                    <div className="profile-counts">
+                        <span>
+                            <strong>{profile.followers_count}</strong>
+                            {profile.followers_count === 1
+                                ? " follower"
+                                : " followers"}
+                        </span>
+                        <span>
+                            <strong>{profile.following_count}</strong>
+                            {" following"}
+                        </span>
                     </div>
 
                     <button
@@ -436,7 +466,12 @@ export default function Profile({ token }) {
                                                 )}
                                             </div>
                                             <strong>
-                                                {friend.username}
+                                                <Link
+                                                    className="profile-user-link"
+                                                    to={`/users/${friend.id}`}
+                                                >
+                                                    {friend.username}
+                                                </Link>
                                             </strong>
                                             <span>Friend</span>
                                         </article>
